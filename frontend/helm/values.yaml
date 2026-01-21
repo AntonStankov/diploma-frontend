@@ -1,0 +1,54 @@
+replicaCount: 2
+
+image:
+  repository: antoncr.azurecr.io/react-app
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 80
+
+ingress:
+  enabled: true
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: anton-diploma-project.dev
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: frontend-tls
+      hosts:
+        - anton-diploma-project.dev
+
+resources: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env:
+  REACT_APP_API_URL: "http://code-with-quarkus-quarkus-helm.backend.svc.cluster.local"
+
+probe:
+  path: "/"
+  port: 80
+  initialDelaySeconds: 10
+  periodSeconds: 10
+
+# Ingress Controller Configuration
+ingress-nginx:
+  enabled: true
+  controller:
+    service:
+      type: LoadBalancer
+    metrics:
+      enabled: false
+    admissionWebhooks:
+      enabled: false
